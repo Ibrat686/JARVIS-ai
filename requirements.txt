@@ -1,0 +1,45 @@
+# ============================================================
+#  JARVIS - Python Dependencies  (Ollama local LLM edition)
+# ============================================================
+
+# GUI
+PySide6>=6.7.0
+
+# System Tray
+pystray>=0.19.5
+Pillow>=10.4.0
+
+# Voice & Speech
+SpeechRecognition>=3.10.4
+pyttsx3>=2.99
+sounddevice>=0.4.7          # PyAudio alternative — no compilation needed
+# pyaudio>=0.2.14           # requires C++ build tools; install manually if needed:
+#   pip install pipwin && pipwin install pyaudio
+#   OR: conda install pyaudio
+
+# Web / HTTP  (used for Ollama API + web commands)
+requests>=2.32.0
+httpx>=0.28.0
+
+# Remote API
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+
+# Telegram Bot
+python-telegram-bot>=21.6
+
+# System Control
+psutil>=6.0.0
+pywin32>=306; sys_platform == "win32"
+pycaw>=20240210; sys_platform == "win32"
+comtypes>=1.4.7; sys_platform == "win32"
+
+# Security & Config
+python-dotenv>=1.0.1
+slowapi>=0.1.9
+
+# Utilities
+pyperclip>=1.9.0
+pyautogui>=0.9.54
+schedule>=1.2.2

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>JARVIS Control</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #131929;
+    --accent: #00aaff;
+    --accent2: #0066cc;
+    --text: #e0eaff;
+    --muted: #5a7090;
+    --red: #ff3b3b;
+    --green: #00cc66;
+    --orange: #ff8c00;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 2rem;
+  }
+  header {
+    background: linear-gradient(135deg, #0d1f3c, #0a0e1a);
+    padding: 1.2rem 1rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid #1e3055;
+  }
+  header h1 {
+    font-size: 1.5rem;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(0,170,255,0.5);
+  }
+  header p { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+
+  .token-bar {
+    display: flex;
+    gap: 8px;
+    padding: 0.8rem 1rem;
+    background: #0d1525;
+    border-bottom: 1px solid #1e3055;
+  }
+  .token-bar input {
+    flex: 1;
+    background: #1a2540;
+    border: 1px solid #2a3f60;
+    color: var(--text);
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+  .token-bar button {
+    background: var(--accent2);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  #status-card {
+    margin: 1rem;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 1rem 1.2rem;
+    border: 1px solid #1e3055;
+  }
+  #status-card h3 { color: var(--accent); font-size: 0.9rem; margin-bottom: 0.7rem; }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  .stat-label { color: var(--muted); font-size: 0.85rem; }
+  .stat-bar-wrap { flex: 1; margin: 0 0.75rem; height: 6px; background: #1a2540; border-radius: 3px; }
+  .stat-bar { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.5s; }
+  .stat-bar.warn { background: var(--orange); }
+  .stat-bar.danger { background: var(--red); }
+  .stat-val { color: var(--text); font-size: 0.85rem; min-width: 40px; text-align: right; }
+
+  .section {
+    margin: 0.5rem 1rem;
+  }
+  .section-title {
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 0.6rem;
+    padding-left: 4px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .grid.one { grid-template-columns: 1fr; }
+
+  .btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid #1e3055;
+    border-radius: 16px;
+    padding: 1rem 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 500;
+    min-height: 80px;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .btn:active { transform: scale(0.94); opacity: 0.8; }
+  .btn .icon { font-size: 1.8rem; line-height: 1; }
+  .btn.danger { border-color: rgba(255,59,59,0.4); }
+  .btn.danger .icon { filter: drop-shadow(0 0 6px rgba(255,59,59,0.6)); }
+  .btn.warn { border-color: rgba(255,140,0,0.4); }
+  .btn.accent { border-color: rgba(0,170,255,0.4); }
+  .btn.accent .icon { filter: drop-shadow(0 0 6px rgba(0,170,255,0.4)); }
+
+  #toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1a2e50;
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 0.6rem 1.4rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    transition: transform 0.3s;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  .refresh-btn {
+    display: block;
+    width: calc(100% - 2rem);
+    margin: 0.4rem 1rem 0;
+    background: transparent;
+    border: 1px solid #1e3055;
+    color: var(--muted);
+    padding: 0.5rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>J A R V I S</h1>
+  <p>Панель управления ноутбуком</p>
+</header>
+
+<div class="token-bar">
+  <input type="password" id="token" placeholder="Токен доступа (API_SECRET_TOKEN)" />
+  <button onclick="saveToken()">Сохранить</button>
+</div>
+
+<div id="status-card">
+  <h3>📊 Статус системы</h3>
+  <div class="stat-row">
+    <span class="stat-label">CPU</span>
+    <div class="stat-bar-wrap"><div class="stat-bar" id="cpu-bar" style="width:0%"></div></div>
+    <span class="stat-val" id="cpu-val">—</span>
+  </div>
+  <div class="stat-row">
+    <span class="stat-label">ОЗУ</span>
+    <div class="stat-bar-wrap"><div class="stat-bar" id="ram-bar" style="width:0%"></div></div>
+    <span class="stat-val" id="ram-val">—</span>
+  </div>
+  <div class="stat-row">
+    <span class="stat-label">Диск</span>
+    <div class="stat-bar-wrap"><div class="stat-bar" id="disk-bar" style="width:0%"></div></div>
+    <span class="stat-val" id="disk-val">—</span>
+  </div>
+  <div class="stat-row" id="bat-row" style="display:none">
+    <span class="stat-label">Батарея</span>
+    <div class="stat-bar-wrap"><div class="stat-bar" id="bat-bar" style="width:0%"></div></div>
+    <span class="stat-val" id="bat-val">—</span>
+  </div>
+</div>
+<button class="refresh-btn" onclick="loadStatus()">🔄 Обновить статус</button>
+
+<div style="margin: 0.8rem 0"></div>
+
+<div class="section">
+  <div class="section-title">Питание</div>
+  <div class="grid">
+    <div class="btn danger" onclick="doAction('shutdown')">
+      <span class="icon">🔴</span>
+      <span>Выключить</span>
+    </div>
+    <div class="btn warn" onclick="doAction('restart')">
+      <span class="icon">🔄</span>
+      <span>Перезагрузить</span>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:0.6rem">
+  <div class="section-title">Экран</div>
+  <div class="grid">
+    <div class="btn" onclick="doAction('lock')">
+      <span class="icon">🔒</span>
+      <span>Заблокировать</span>
+    </div>
+    <div class="btn" onclick="doAction('sleep')">
+      <span class="icon">😴</span>
+      <span>Режим сна</span>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:0.6rem">
+  <div class="section-title">Звук</div>
+  <div class="grid three">
+    <div class="btn accent" onclick="doAction('volume_up')">
+      <span class="icon">🔊</span>
+      <span>Громче</span>
+    </div>
+    <div class="btn" onclick="doAction('mute')">
+      <span class="icon">🔕</span>
+      <span>Мут</span>
+    </div>
+    <div class="btn" onclick="doAction('volume_down')">
+      <span class="icon">🔉</span>
+      <span>Тише</span>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const BASE = location.origin + '/api/v1';
+
+function getToken() {
+  return localStorage.getItem('jarvis_token') || '';
+}
+function saveToken() {
+  const t = document.getElementById('token').value.trim();
+  if (t) { localStorage.setItem('jarvis_token', t); toast('✅ Токен сохранён'); }
+}
+
+window.onload = () => {
+  const saved = getToken();
+  if (saved) document.getElementById('token').value = saved;
+  loadStatus();
+  setInterval(loadStatus, 15000);
+};
+
+async function loadStatus() {
+  const token = getToken();
+  if (!token) return;
+  try {
+    const r = await fetch(BASE + '/system_status', {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    if (!r.ok) return;
+    const d = await r.json();
+    setBar('cpu', d.cpu_percent);
+    setBar('ram', d.ram_percent);
+    setBar('disk', d.disk_percent);
+    document.getElementById('cpu-val').textContent = d.cpu_percent + '%';
+    document.getElementById('ram-val').textContent = d.ram_percent + '%';
+    document.getElementById('disk-val').textContent = d.disk_percent + '%';
+    if (d.battery_percent !== null && d.battery_percent !== undefined) {
+      document.getElementById('bat-row').style.display = 'flex';
+      setBar('bat', d.battery_percent);
+      document.getElementById('bat-val').textContent = d.battery_percent + '%';
+    }
+  } catch(e) { /* offline */ }
+}
+
+function setBar(id, pct) {
+  const bar = document.getElementById(id + '-bar');
+  bar.style.width = pct + '%';
+  bar.className = 'stat-bar' + (pct > 90 ? ' danger' : pct > 70 ? ' warn' : '');
+}
+
+async function doAction(action) {
+  const token = getToken();
+  if (!token) { toast('⚠️ Введите токен доступа!'); return; }
+  try {
+    const r = await fetch(BASE + '/' + action, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    const d = await r.json();
+    toast(d.reply || '✅ Готово');
+    if (action === 'volume_up' || action === 'volume_down' || action === 'mute') return;
+    if (action !== 'shutdown' && action !== 'sleep') loadStatus();
+  } catch(e) {
+    toast('❌ Нет связи с JARVIS');
+  }
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
